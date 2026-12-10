@@ -81,7 +81,7 @@ jobs:
           D: ${{ vars.FTP_SERVER_DIR }}
         run: |
           D="${D%/}"
-          Q=(-Q "SITE CHMOD 755 /$D")
-          for d in $(git ls-files | grep / | xargs -n1 dirname | sort -u); do Q+=(-Q "SITE CHMOD 755 /$D/$d"); done
-          for f in $(git ls-files | grep -vE '^(\.git|\.github/|README\.md$|\.nojekyll$|CNAME$)'); do Q+=(-Q "SITE CHMOD 644 /$D/$f"); done
-          curl -s --max-time 120 --user "$U" "${Q[@]}" "ftp://$S/$D/" -o /dev/null && echo "Права выставлены"
+          Q=(-Q "*SITE CHMOD 755 /$D")
+          for d in $(git ls-files | grep / | xargs -n1 dirname | sort -u); do Q+=(-Q "*SITE CHMOD 755 /$D/$d"); done
+          for f in $(git ls-files | grep -vE '^(\.git|\.github/|README\.md$|\.nojekyll$|CNAME$)'); do Q+=(-Q "*SITE CHMOD 644 /$D/$f"); done
+          curl -sv --max-time 120 --user "$U" "${Q[@]}" "ftp://$S/$D/" -o /dev/null 2>&1 | grep -E "^[<>] (SITE|[245][0-9][0-9])" | grep -v PASS | head -12
