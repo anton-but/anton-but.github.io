@@ -1,0 +1,72 @@
+name: Публикация на Timeweb
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-timeweb
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      HAS_FTP: ${{ secrets.FTP_PASSWORD != '' }}
+    steps:
+      - name: Проверить доступ к Timeweb
+        if: env.HAS_FTP != 'true'
+        run: echo "::notice::Секрет FTP_PASSWORD не задан, публикация пропущена"
+
+      - name: Получить код
+        if: env.HAS_FTP == 'true'
+        uses: actions/checkout@v5
+
+      - name: Показать папки на FTP
+        if: env.HAS_FTP == 'true'
+        continue-on-error: true
+        run: curl -s --max-time 60 --user "${{ secrets.FTP_USERNAME }}:${{ secrets.FTP_PASSWORD }}" "ftp://${{ secrets.FTP_SERVER }}/" || true
+
+      - name: Выложить сайт на Timeweb по FTP
+        id: ftp1
+        if: env.HAS_FTP == 'true' && vars.FTP_SERVER_DIR != ''
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ${{ vars.FTP_PROTOCOL || 'ftps' }}
+          port: 21
+          timeout: 120000
+          local-dir: ./
+          server-dir: ${{ vars.FTP_SERVER_DIR }}
+          exclude: |
+            **/.git*
+            **/.git*/**
+            .github/**
+            README.md
+            .nojekyll
+            CNAME
+
+      - name: Повторить загрузку после сбоя связи
+        if: env.HAS_FTP == 'true' && steps.ftp1.outcome == 'failure'
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ${{ vars.FTP_PROTOCOL || 'ftps' }}
+          port: 21
+          timeout: 120000
+          local-dir: ./
+          server-dir: ${{ vars.FTP_SERVER_DIR }}
+          exclude: |
+            **/.git*
+            **/.git*/**
+            .github/**
+            README.md
+            .nojekyll
+            CNAME
