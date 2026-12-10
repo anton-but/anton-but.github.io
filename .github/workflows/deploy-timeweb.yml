@@ -27,7 +27,9 @@ jobs:
       - name: Показать папки на FTP
         if: env.HAS_FTP == 'true'
         continue-on-error: true
-        run: curl -s --max-time 60 --user "${{ secrets.FTP_USERNAME }}:${{ secrets.FTP_PASSWORD }}" "ftp://${{ secrets.FTP_SERVER }}/" || true
+        run: |
+          curl -s --max-time 60 --user "${{ secrets.FTP_USERNAME }}:${{ secrets.FTP_PASSWORD }}" "ftp://${{ secrets.FTP_SERVER }}/" || true
+          curl -s --max-time 60 --user "${{ secrets.FTP_USERNAME }}:${{ secrets.FTP_PASSWORD }}" "ftp://${{ secrets.FTP_SERVER }}/public_html/" || true
 
       - name: Выложить сайт на Timeweb по FTP
         id: ftp1
