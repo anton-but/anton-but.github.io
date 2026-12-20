@@ -83,9 +83,11 @@ a:focus-visible,button:focus-visible,.btn:focus-visible{
 .brand{display:inline-flex;align-items:center;gap:.6rem;color:var(--accent);flex:0 0 auto}
 .brand .mark{flex:0 0 auto}
 .brand-text{
-  font-family:var(--font-body);font-size:.9rem;font-weight:600;
-  letter-spacing:.09em;text-transform:uppercase;color:var(--ink);white-space:nowrap;
+  font-family:var(--font-display);font-size:1.5rem;line-height:1;
+  letter-spacing:-.005em;color:var(--ink);white-space:nowrap;
 }
+.brand-text .bn{font-weight:500}
+.brand-text .bs{font-weight:600;font-style:italic;color:var(--accent)}
 .site-nav{display:none;margin-left:auto;gap:1.55rem;align-items:center}
 @media (min-width:1000px){.site-nav{display:flex}}
 .site-nav a{
@@ -441,6 +443,7 @@ a:focus-visible,button:focus-visible,.btn:focus-visible{
 }
 .footer-brand{color:#8FB3D9}
 .footer-brand .brand-text{color:var(--on-dark)}
+.footer-brand .brand-text .bs{color:#8FB3D9}
 .footer-note{font-size:.8rem;letter-spacing:.05em;color:#8A93A2}
 
 /* ---------- Reveal ---------- */
