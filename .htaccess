@@ -1,0 +1,4 @@
+# Timeweb: www.antonbout.com -> antonbout.com (HTTPS обеспечивает Cloudflare)
+RewriteEngine On
+RewriteCond %{HTTP_HOST} ^www\.antonbout\.com$ [NC]
+RewriteRule ^(.*)$ https://antonbout.com/$1 [R=301,L]
